@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import CaregiverLayout from '../../components/layout/CaregiverLayout'
 import api from '../../api/axios'
+import FaceIdSetup from '../../components/FaceIdSetup'
 import styles from './PatientProfile.module.css'
 
 export default function PatientProfile() {
@@ -243,6 +244,8 @@ export default function PatientProfile() {
               </div>
             )}
           </div>
+
+          <FaceIdSetup patient={patient} onChange={setPatient} />
 
           {/* Quick info */}
           <div className="card">

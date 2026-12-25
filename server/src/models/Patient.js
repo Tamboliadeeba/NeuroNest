@@ -10,6 +10,9 @@ const patientSchema = new mongoose.Schema({
   diagnosisStage: { type: String, default: 'mild', enum: ['mild', 'moderate', 'severe'] },
   password: { type: String, default: '' },
   notes: { type: String, default: '' },
+  // Face ID: 128 numbers describing the face; never sent back to the browser
+  faceDescriptor: { type: [Number], select: false, default: undefined },
+  hasFace: { type: Boolean, default: false },
   currentDifficulty: { type: String, default: 'easy', enum: ['easy', 'medium', 'hard'] },
   createdAt: { type: Date, default: Date.now }
 });

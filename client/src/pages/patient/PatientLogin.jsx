@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useLanguage } from '../../context/LanguageContext'
 import api from '../../api/axios'
+import FaceCamera from '../../components/FaceCamera'
 import NeuroNestLogo from '../../components/NeuroNestLogo'
 import styles from './PatientLogin.module.css'
 
@@ -13,6 +14,7 @@ export default function PatientLogin() {
   const [patients, setPatients] = useState([])
   const [selected, setSelected] = useState(null)
   const [password, setPassword] = useState('')
+  const [useFace, setUseFace] = useState(false)
   const [deviceToken, setDeviceToken] = useState(() => localStorage.getItem('deviceToken'))
   const [setup, setSetup] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
@@ -72,6 +74,14 @@ export default function PatientLogin() {
     }
   }
 
+  const handleFaceLogin = async (descriptor) => {
+    setError('')
+    const res = await api.post('/auth/patient-login', { patientId: selected._id, descriptor }, deviceHeaders)
+    login(res.data.token, res.data.user)
+    setLanguage(res.data.user.language || 'en')
+    navigate('/patient/dashboard')
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.card}>
@@ -123,6 +133,19 @@ export default function PatientLogin() {
               {loading ? '⏳ Setting up...' : 'Set up this device'}
             </button>
           </form>
+        ) : useFace && selected ? (
+          <div>
+            {selected.hasFace ? (
+              <FaceCamera key={selected._id} buttonLabel="😊 Scan my face" onFace={handleFaceLogin} />
+            ) : (
+              <p style={{ textAlign: 'center', marginBottom: 16 }}>
+                Face ID is not set up for {selected.name}. A caregiver can add it on the patient's profile page.
+              </p>
+            )}
+            <button type="button" className="btn btn-outline btn-lg" style={{ width: '100%', marginTop: 10 }} onClick={() => setUseFace(false)}>
+              🔑 Use PIN Instead
+            </button>
+          </div>
         ) : (
           <form onSubmit={handlePasswordLogin}>
             <div className="form-group">
@@ -145,6 +168,15 @@ export default function PatientLogin() {
               disabled={loading || !selected}
             >
               {loading ? '⏳ Signing in...' : '🔑 Sign In'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xl"
+              style={{ width: '100%', marginBottom: 12 }}
+              onClick={() => { setError(''); setUseFace(true) }}
+              disabled={!selected}
+            >
+              😊 Use Face ID Instead
             </button>
             <button type="button" className="btn btn-ghost" style={{ width: '100%' }} onClick={forgetDevice}>
               Caregiver: remove patients from this device

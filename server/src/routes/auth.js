@@ -5,6 +5,7 @@ const Caregiver = require('../models/Caregiver');
 const authMiddleware = require('../middleware/auth');
 const deviceMiddleware = require('../middleware/device');
 const rateLimit = require('../middleware/rateLimit');
+const { isDescriptor, sameFace } = require('../face');
 
 const router = express.Router();
 
@@ -73,13 +74,21 @@ router.post('/login', rateLimit, async (req, res) => {
 // POST /api/auth/patient-login
 router.post('/patient-login', rateLimit, deviceMiddleware, async (req, res) => {
   try {
-    const { patientId, password } = req.body;
+    const { patientId, password, descriptor } = req.body;
     const Patient = require('../models/Patient');
-    const patient = await Patient.findOne({ _id: patientId, caregiverId: req.device.caregiverId });
+    const query = Patient.findOne({ _id: patientId, caregiverId: req.device.caregiverId });
+    const patient = await (descriptor ? query.select('+faceDescriptor') : query);
     if (!patient) {
       return res.status(404).json({ message: 'Patient not found' });
     }
-    if (patient.password && patient.password !== password) {
+    if (descriptor) {
+      if (!patient.hasFace) {
+        return res.status(400).json({ message: 'Face ID is not set up. Ask your caregiver, or use your PIN.' });
+      }
+      if (!isDescriptor(descriptor) || !sameFace(descriptor, patient.faceDescriptor)) {
+        return res.status(401).json({ message: 'Face not recognised. Try again or use your PIN.' });
+      }
+    } else if (patient.password && patient.password !== password) {
       return res.status(401).json({ message: 'Wrong PIN' });
     }
     const token = jwt.sign(

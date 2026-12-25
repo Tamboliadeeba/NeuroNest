@@ -8,7 +8,7 @@ const router = express.Router()
 router.get('/patients', deviceMiddleware, async (req, res) => {
   try {
     const patients = await Patient.find({ caregiverId: req.device.caregiverId })
-      .select('name photo')
+      .select('name photo hasFace')
       .limit(20)
     res.json(patients)
   } catch (err) {

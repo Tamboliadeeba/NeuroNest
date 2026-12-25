@@ -136,7 +136,7 @@ NODE_ENV=development
 - ✅ Patient PIN management
 
 ### Patient Interface
-- ✅ Elderly-friendly login with patient selector + PIN (after caregiver sets up the device)
+- ✅ Elderly-friendly login with patient selector + PIN or camera Face ID (after caregiver sets up the device)
 - ✅ Large buttons, high contrast, calming blue/lavender UI
 - ✅ Three memory games with AI difficulty adjustment:
   - **Photo Match** — flip-card memory game with loved ones

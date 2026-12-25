@@ -3,6 +3,7 @@ const multer = require('multer');
 const Patient = require('../models/Patient');
 const Image = require('../models/Image');
 const authMiddleware = require('../middleware/auth');
+const { isDescriptor } = require('../face');
 
 const router = express.Router();
 
@@ -91,6 +92,38 @@ router.put('/:id', authMiddleware, async (req, res) => {
     res.json(patient);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// PUT /api/patients/:id/face — register Face ID
+router.put('/:id/face', authMiddleware, async (req, res) => {
+  try {
+    const { descriptor } = req.body;
+    if (!isDescriptor(descriptor)) return res.status(400).json({ message: 'Invalid face data' });
+    const patient = await Patient.findOneAndUpdate(
+      { _id: req.params.id, caregiverId: req.user.id },
+      { faceDescriptor: descriptor, hasFace: true },
+      { new: true }
+    );
+    if (!patient) return res.status(404).json({ message: 'Patient not found' });
+    res.json(patient);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// DELETE /api/patients/:id/face — remove Face ID
+router.delete('/:id/face', authMiddleware, async (req, res) => {
+  try {
+    const patient = await Patient.findOneAndUpdate(
+      { _id: req.params.id, caregiverId: req.user.id },
+      { $unset: { faceDescriptor: 1 }, hasFace: false },
+      { new: true }
+    );
+    if (!patient) return res.status(404).json({ message: 'Patient not found' });
+    res.json(patient);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
