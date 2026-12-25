@@ -1,0 +1,162 @@
+.greetingCard {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  border-radius: 24px;
+  padding: 32px;
+  color: white;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.greetingTitle {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 8px;
+}
+
+.greetingSubtitle {
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.85);
+}
+
+.speakBtn {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: 2px solid rgba(255,255,255,0.4);
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 52px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.speakBtn:hover { background: rgba(255,255,255,0.3); }
+
+.remindersCard {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 28px;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sectionTitle {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 16px;
+  font-family: 'Nunito', sans-serif;
+}
+
+.reminderGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.reminderItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface2);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+
+.reminderIcon { font-size: 1.6rem; flex-shrink: 0; }
+.reminderLabel { font-size: 1rem; font-weight: 700; color: var(--text); }
+.reminderTime { font-size: 0.9rem; color: var(--text-muted); margin-top: 2px; }
+
+.speakSmall {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.speakSmall:hover { background: var(--primary-light); }
+
+.gamesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.gameCard {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.gameCard:hover {
+  border-color: var(--card-color);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.gameIcon { font-size: 2.5rem; margin-bottom: 4px; }
+.gameTitle {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--card-color);
+  font-family: 'Nunito', sans-serif;
+}
+.gameDesc { font-size: 0.95rem; color: var(--text-muted); }
+
+.gameBtn {
+  margin-top: 8px;
+  display: inline-block;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--card-color);
+}
+
+.scoreCard {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.scoreCircle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.scoreNum { font-size: 1.4rem; font-weight: 800; color: white; font-family: 'Nunito', sans-serif; }
+.scoreLabel { font-size: 0.65rem; color: rgba(255,255,255,0.8); font-weight: 600; text-transform: uppercase; }
+
+@media (max-width: 600px) {
+  .greetingCard { flex-direction: column; align-items: flex-start; }
+  .gamesGrid { grid-template-columns: 1fr; }
+  .reminderGrid { grid-template-columns: 1fr; }
+  .scoreCard { flex-direction: column; }
+}

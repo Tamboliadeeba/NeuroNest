@@ -1,0 +1,80 @@
+.layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #F0F4FF 0%, #EBF0FF 100%);
+}
+
+.header {
+  background: white;
+  border-bottom: 2px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(91, 141, 239, 0.08);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.4rem;
+}
+
+.brandName {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.greeting {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.langSelect {
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.logoutBtn {
+  background: var(--danger-light);
+  color: var(--danger);
+  border: 2px solid var(--danger);
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 48px;
+  transition: all 0.2s;
+}
+.logoutBtn:hover {
+  background: var(--danger);
+  color: white;
+}
+
+.content {
+  padding: 32px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .header { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+  .content { padding: 20px 16px; }
+  .greeting { display: none; }
+}

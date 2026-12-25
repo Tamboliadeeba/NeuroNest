@@ -1,0 +1,124 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #E8F0FF 0%, #EDE8FF 100%);
+  padding: 24px;
+  font-size: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 28px;
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 10px 50px rgba(91, 141, 239, 0.16);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 36px;
+  gap: 6px;
+}
+.brandName {
+  font-family: 'Nunito', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-top: 8px;
+}
+.brandSub {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.patientGrid {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.patientBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 3px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 120px;
+}
+.patientBtn:hover { border-color: var(--primary); background: var(--primary-light); }
+.patientBtn.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 4px 16px rgba(91,141,239,0.2);
+}
+
+.patientAvatarLg {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid white;
+}
+.patientAvatarLg img { width: 100%; height: 100%; object-fit: cover; }
+
+.patientBtnName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+}
+
+.faceIdCircle {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  border: 4px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin: 0 auto;
+  transition: all 0.3s;
+}
+.faceIdCircle:hover { transform: scale(1.05); background: var(--primary); }
+.faceIdCircle:hover p { color: white !important; }
+
+.faceIdCircle.scanning {
+  animation: pulse 1s infinite;
+  border-color: var(--secondary);
+  background: var(--secondary-light);
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(91,141,239,0.4); }
+  50% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(91,141,239,0); }
+}
+
+.hint {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
