@@ -6,6 +6,12 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
+app.set('trust proxy', 1); // real visitor address when hosted behind a proxy
+
+if (!process.env.JWT_SECRET) {
+  console.error('❌ JWT_SECRET is missing. Create server/.env (see .env.example).');
+  process.exit(1);
+}
 
 // Ensure uploads directory exists
 const uploadsDir = path.join(__dirname, '../uploads');
@@ -16,6 +22,15 @@ app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000'], crede
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.get('/uploads/:id', async (req, res) => {
+  try {
+    const image = await require('./models/Image').findById(req.params.id);
+    if (!image) return res.sendStatus(404);
+    res.set('X-Content-Type-Options', 'nosniff').type(image.contentType).send(image.data);
+  } catch {
+    res.sendStatus(404);
+  }
+});
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -28,13 +43,20 @@ app.use('/api/ai', require('./routes/ai'));
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'NeuroNest API' }));
 
+// In production, this server also serves the built website
+const clientDist = path.join(__dirname, '../../client/dist');
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get(/^\/(?!api|uploads).*/, (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+}
+
 // Connect to MongoDB and start server
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/neuronest';
 
 mongoose.connect(MONGODB_URI)
   .then(() => {
-    console.log('✅ Connected to MongoDB:', MONGODB_URI);
+    console.log('✅ Connected to MongoDB'); // never log the URI: it holds the password
     app.listen(PORT, () => {
       console.log(`🚀 NeuroNest API running on http://localhost:${PORT}`);
     });

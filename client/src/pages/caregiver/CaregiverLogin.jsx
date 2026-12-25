@@ -19,6 +19,7 @@ export default function CaregiverLogin() {
     try {
       const res = await api.post('/auth/login', form)
       login(res.data.token, res.data.user)
+      localStorage.setItem('deviceToken', res.data.deviceToken)
       navigate('/dashboard')
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.')
@@ -47,7 +48,7 @@ export default function CaregiverLogin() {
             <input
               type="email"
               className="form-input"
-              placeholder="demo@neuronest.com"
+              placeholder="you@example.com"
               value={form.email}
               onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
               required
@@ -69,11 +70,13 @@ export default function CaregiverLogin() {
           </button>
         </form>
 
-        <div className={styles.hint}>
-          <span className={styles.hintBox}>
-            <strong>Demo:</strong> demo@neuronest.com / Demo1234
-          </span>
-        </div>
+        {import.meta.env.DEV && (
+          <div className={styles.hint}>
+            <span className={styles.hintBox}>
+              <strong>Demo:</strong> demo@neuronest.com / Demo1234
+            </span>
+          </div>
+        )}
 
         <p className={styles.switchLink}>
           New to NeuroNest? <Link to="/register">Create an account</Link>

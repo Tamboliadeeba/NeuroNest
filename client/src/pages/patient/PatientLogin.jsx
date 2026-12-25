@@ -13,20 +13,47 @@ export default function PatientLogin() {
   const [patients, setPatients] = useState([])
   const [selected, setSelected] = useState(null)
   const [password, setPassword] = useState('')
-  const [useFace, setUseFace] = useState(false)
+  const [deviceToken, setDeviceToken] = useState(() => localStorage.getItem('deviceToken'))
+  const [setup, setSetup] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [faceScanning, setFaceScanning] = useState(false)
 
-  // Fetch the list of patients from a public endpoint (no auth required)
+  const deviceHeaders = { headers: { 'X-Device-Token': deviceToken } }
+
+  const forgetDevice = () => {
+    localStorage.removeItem('deviceToken')
+    setDeviceToken(null)
+    setPatients([])
+    setSelected(null)
+  }
+
+  // Only the patients of the caregiver who set up this device
   useEffect(() => {
-    api.get('/public/patients').then(r => {
+    if (!deviceToken) return
+    api.get('/public/patients', deviceHeaders).then(r => {
       setPatients(r.data)
       if (r.data.length > 0) setSelected(r.data[0])
-    }).catch(() => {
-      // Server not available — show empty state
+    }).catch(err => {
+      if (err.response?.status === 403) forgetDevice()
+      else setError('Cannot reach the server. Please try again.')
     })
-  }, [])
+  }, [deviceToken]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSetup = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const res = await api.post('/auth/login', setup)
+      localStorage.setItem('deviceToken', res.data.deviceToken)
+      setDeviceToken(res.data.deviceToken)
+      setSetup({ email: '', password: '' })
+    } catch (err) {
+      setError(err.response?.data?.message || 'Setup failed')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handlePasswordLogin = async (e) => {
     e.preventDefault()
@@ -34,7 +61,7 @@ export default function PatientLogin() {
     setError('')
     setLoading(true)
     try {
-      const res = await api.post('/auth/patient-login', { patientId: selected._id, password })
+      const res = await api.post('/auth/patient-login', { patientId: selected._id, password }, deviceHeaders)
       login(res.data.token, res.data.user)
       setLanguage(res.data.user.language || 'en')
       navigate('/patient/dashboard')
@@ -42,24 +69,6 @@ export default function PatientLogin() {
       setError(err.response?.data?.message || 'Login failed')
     } finally {
       setLoading(false)
-    }
-  }
-
-  const handleFaceLogin = async () => {
-    if (!selected) { setError('Please select a patient first'); return }
-    setFaceScanning(true)
-    setError('')
-    try {
-      // Simulate face scan
-      await new Promise(r => setTimeout(r, 2000))
-      const res = await api.post('/auth/patient-login', { patientId: selected._id, faceId: true })
-      login(res.data.token, res.data.user)
-      setLanguage(res.data.user.language || 'en')
-      navigate('/patient/dashboard')
-    } catch (err) {
-      setError('Face recognition failed. Try password.')
-    } finally {
-      setFaceScanning(false)
     }
   }
 
@@ -95,7 +104,26 @@ export default function PatientLogin() {
           </div>
         )}
 
-        {!useFace ? (
+        {!deviceToken ? (
+          <form onSubmit={handleSetup}>
+            <p style={{ marginBottom: 16, textAlign: 'center' }}>
+              <strong>Caregiver:</strong> sign in once to set up this device for your patient.
+            </p>
+            <div className="form-group">
+              <label className="form-label">Caregiver email</label>
+              <input type="email" className="form-input" required value={setup.email}
+                onChange={e => setSetup(s => ({ ...s, email: e.target.value }))} />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Caregiver password</label>
+              <input type="password" className="form-input" required value={setup.password}
+                onChange={e => setSetup(s => ({ ...s, password: e.target.value }))} />
+            </div>
+            <button type="submit" className="btn btn-primary btn-xl" style={{ width: '100%' }} disabled={loading}>
+              {loading ? '⏳ Setting up...' : 'Set up this device'}
+            </button>
+          </form>
+        ) : (
           <form onSubmit={handlePasswordLogin}>
             <div className="form-group">
               <label className="form-label" style={{ fontSize: '1rem' }}>Your PIN</label>
@@ -118,60 +146,15 @@ export default function PatientLogin() {
             >
               {loading ? '⏳ Signing in...' : '🔑 Sign In'}
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-xl"
-              style={{ width: '100%' }}
-              onClick={() => setUseFace(true)}
-            >
-              😊 Use Face ID Instead
+            <button type="button" className="btn btn-ghost" style={{ width: '100%' }} onClick={forgetDevice}>
+              Caregiver: remove patients from this device
             </button>
           </form>
-        ) : (
-          <div style={{ textAlign: 'center' }}>
-            <div
-              className={`${styles.faceIdCircle} ${faceScanning ? styles.scanning : ''}`}
-              onClick={handleFaceLogin}
-              role="button"
-              tabIndex={0}
-              aria-label="Start face scan"
-              onKeyDown={e => e.key === 'Enter' && handleFaceLogin()}
-            >
-              {faceScanning ? (
-                <div>
-                  <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>📷</div>
-                  <p style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>Scanning...</p>
-                </div>
-              ) : (
-                <div>
-                  <div style={{ fontSize: '3rem', marginBottom: 8 }}>😊</div>
-                  <p style={{ fontSize: '1.1rem', fontWeight: 700 }}>Tap to Scan</p>
-                </div>
-              )}
-            </div>
-            <p style={{ fontSize: '1.1rem', color: 'var(--text-muted)', margin: '16px 0' }}>
-              Look at the camera and tap the button
-            </p>
-            <button
-              type="button"
-              className="btn btn-outline btn-lg"
-              style={{ width: '100%' }}
-              onClick={() => setUseFace(false)}
-            >
-              🔑 Use PIN Instead
-            </button>
-          </div>
         )}
 
         <p style={{ textAlign: 'center', marginTop: 16, fontSize: '1.1rem' }}>
           <Link to="/">← Back to start</Link>
         </p>
-
-        <div className={styles.hint}>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            Demo: Select Margaret → PIN: 1234 | Harold → PIN: 5678
-          </p>
-        </div>
       </div>
     </div>
   )

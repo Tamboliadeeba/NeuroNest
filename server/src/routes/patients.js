@@ -1,31 +1,25 @@
 const express = require('express');
-const path = require('path');
 const multer = require('multer');
 const Patient = require('../models/Patient');
+const Image = require('../models/Image');
 const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
 
-// Multer config for photo uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, '../../uploads'));
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `patient_${Date.now()}${ext}`);
-  }
-});
-// Only accept raster images: an uploaded .html or .svg file could run scripts
+// Photo uploads are held in memory, then saved in the database.
+// Only raster images: an uploaded .html or .svg file could run scripts.
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const okExt = /\.(jpe?g|png|gif|webp)$/i.test(file.originalname);
-    const okType = /^image\/(jpeg|png|gif|webp)$/.test(file.mimetype);
-    cb(null, okExt && okType);
+    cb(null, /^image\/(jpeg|png|gif|webp)$/.test(file.mimetype));
   }
 });
+
+const saveImage = async (file) => {
+  const image = await Image.create({ data: file.buffer, contentType: file.mimetype });
+  return `/uploads/${image._id}`;
+};
 
 // GET /api/patients/me — patient fetches their own profile (used in games)
 router.get('/me', authMiddleware, async (req, res) => {
@@ -119,7 +113,7 @@ router.delete('/:id', authMiddleware, async (req, res) => {
 router.post('/:id/photo', authMiddleware, upload.single('photo'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'Please upload a JPG, PNG, GIF or WEBP image' });
-    const photoUrl = `/uploads/${req.file.filename}`;
+    const photoUrl = await saveImage(req.file);
     const patient = await Patient.findOneAndUpdate(
       { _id: req.params.id, caregiverId: req.user.id },
       { photo: photoUrl },
@@ -137,7 +131,7 @@ router.post('/:id/loved-ones', authMiddleware, upload.single('photo'), async (re
   try {
     if (!req.file) return res.status(400).json({ message: 'Please upload a JPG, PNG, GIF or WEBP image' });
     const { label } = req.body;
-    const photoUrl = `/uploads/${req.file.filename}`;
+    const photoUrl = await saveImage(req.file);
     const patient = await Patient.findOneAndUpdate(
       { _id: req.params.id, caregiverId: req.user.id },
       { $push: { lovedOnesPhotos: { url: photoUrl, label: label || 'Loved One' } } },
@@ -160,7 +154,7 @@ router.put('/:id/loved-ones/:photoId', authMiddleware, upload.single('photo'), a
     const entry = patient.lovedOnesPhotos.id(req.params.photoId);
     if (!entry) return res.status(404).json({ message: 'Photo entry not found' });
 
-    if (req.file) entry.url = `/uploads/${req.file.filename}`;
+    if (req.file) entry.url = await saveImage(req.file);
     if (label) entry.label = label;
     await patient.save();
     res.json({ patient });

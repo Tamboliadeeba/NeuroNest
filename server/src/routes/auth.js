@@ -3,6 +3,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Caregiver = require('../models/Caregiver');
 const authMiddleware = require('../middleware/auth');
+const deviceMiddleware = require('../middleware/device');
+const rateLimit = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -34,7 +36,7 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', rateLimit, async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -53,8 +55,14 @@ router.post('/login', async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
+    const deviceToken = jwt.sign(
+      { caregiverId: caregiver._id, role: 'device' },
+      process.env.JWT_SECRET,
+      { expiresIn: '90d' }
+    );
     res.json({
       token,
+      deviceToken,
       user: { id: caregiver._id, name: caregiver.name, email: caregiver.email, role: 'caregiver' }
     });
   } catch (err) {
@@ -63,17 +71,16 @@ router.post('/login', async (req, res) => {
 });
 
 // POST /api/auth/patient-login
-router.post('/patient-login', async (req, res) => {
+router.post('/patient-login', rateLimit, deviceMiddleware, async (req, res) => {
   try {
-    const { patientId, password, faceId } = req.body;
+    const { patientId, password } = req.body;
     const Patient = require('../models/Patient');
-    const patient = await Patient.findById(patientId);
+    const patient = await Patient.findOne({ _id: patientId, caregiverId: req.device.caregiverId });
     if (!patient) {
       return res.status(404).json({ message: 'Patient not found' });
     }
-    // Face ID mock: always succeeds when faceId=true
-    if (!faceId && patient.password && patient.password !== password) {
-      return res.status(401).json({ message: 'Invalid password' });
+    if (patient.password && patient.password !== password) {
+      return res.status(401).json({ message: 'Wrong PIN' });
     }
     const token = jwt.sign(
       { id: patient._id, name: patient.name, role: 'patient', caregiverId: patient.caregiverId },

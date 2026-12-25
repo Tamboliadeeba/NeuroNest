@@ -51,6 +51,12 @@ neuronest/
 
 ---
 
+## 🌐 Deploy (Render + MongoDB Atlas)
+
+Web Service, root directory: leave empty (main folder).
+Build command: `npm run build` · Start command: `npm start`
+Environment variables: `MONGODB_URI`, `JWT_SECRET` (and optionally `OPENAI_API_KEY`).
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -130,7 +136,7 @@ NODE_ENV=development
 - ✅ Patient PIN management
 
 ### Patient Interface
-- ✅ Elderly-friendly login with patient selector + PIN or Face ID (mock)
+- ✅ Elderly-friendly login with patient selector + PIN (after caregiver sets up the device)
 - ✅ Large buttons, high contrast, calming blue/lavender UI
 - ✅ Three memory games with AI difficulty adjustment:
   - **Photo Match** — flip-card memory game with loved ones
