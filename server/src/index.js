@@ -54,7 +54,15 @@ if (fs.existsSync(clientDist)) {
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/neuronest';
 
-mongoose.connect(MONGODB_URI)
+const connect = async () => {
+  if (process.env.DEMO_MODE !== 'true') return mongoose.connect(MONGODB_URI);
+  // Always the temporary database here, never a real one: seeding erases data
+  await mongoose.connect(await require('./demo').start());
+  await require('./seed')();
+  console.log('🧪 Demo mode: data is erased when the server restarts');
+};
+
+connect()
   .then(() => {
     console.log('✅ Connected to MongoDB'); // never log the URI: it holds the password
     app.listen(PORT, () => {

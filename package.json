@@ -7,7 +7,7 @@
     "server": "npm run dev --prefix server",
     "client": "npm run dev --prefix client",
     "seed": "npm run seed --prefix server",
-    "build": "npm ci --prefix server && npm ci --include=dev --prefix client && npm run build --prefix client",
+    "build": "npm ci --prefix server && npm ci --include=dev --prefix client && npm run build --prefix client && node server/src/demo.js",
     "start": "npm start --prefix server",
     "install:all": "npm install && npm install --prefix server && npm install --prefix client"
   },

@@ -40,11 +40,8 @@ const generateSessions = (patientId, days = 14) => {
   return sessions;
 };
 
+// Fills the connected database with sample data (erases what is there first)
 const seed = async () => {
-  try {
-    await mongoose.connect(MONGODB_URI);
-    console.log('✅ Connected to MongoDB');
-
     // Clear existing data
     await Promise.all([
       Caregiver.deleteMany({}),
@@ -175,12 +172,17 @@ const seed = async () => {
     console.log('  Name:     Harold Martinez');
     console.log('  Password: 5678');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-
-    process.exit(0);
-  } catch (err) {
-    console.error('❌ Seed failed:', err);
-    process.exit(1);
-  }
 };
 
-seed();
+module.exports = seed;
+
+// `npm run seed`
+if (require.main === module) {
+  mongoose.connect(MONGODB_URI)
+    .then(seed)
+    .then(() => process.exit(0))
+    .catch(err => {
+      console.error('❌ Seed failed:', err);
+      process.exit(1);
+    });
+}
